@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#6b2d22">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>Telugu Catering Menu Designer</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
@@ -143,7 +145,7 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 </style>
 </head>
 <body>
-<header><div><h1>తెలుగు క్యాటరింగ్ మెనూ డిజైనర్</h1><p>మీ ప్రతి వేడుకకు ప్రత్యేకమైన మెనూ కార్డు</p></div><span style="font-size:12px;color:#f2d9c9">Menu Studio · Version 9 · A4 Export & Telugu Typing</span></header>
+<header><div><h1>తెలుగు క్యాటరింగ్ మెనూ డిజైనర్</h1><p>మీ ప్రతి వేడుకకు ప్రత్యేకమైన మెనూ కార్డు</p></div><span style="font-size:12px;color:#f2d9c9">Menu Studio · Version 10 · Cloud Sync</span></header>
 <main>
 <section class="panel editor">
 <h2>1. క్యాటరింగ్ వివరాలు</h2>
@@ -161,6 +163,14 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 <div id="categories"></div>
 <div class="two" style="margin-top:10px"><div><label>కొత్త విభాగం పేరు</label><input id="newCategoryName" lang="te" inputmode="text" placeholder="ఉదా: పానీయాలు"></div><div style="display:flex;align-items:end"><button class="secondary" id="addCategory" style="width:100%">+ విభాగం చేర్చండి</button></div></div>
 <div class="actions"><button class="secondary" id="save">వివరాలు సేవ్ చేయండి</button><button id="saveHistory">మెనూను History లో సేవ్ చేయండి</button></div>
+<section class="historybox" style="margin-top:16px;border:1px solid #d9cdbd;border-radius:12px;padding:12px;background:#fffaf2">
+<h2 style="margin:0 0 6px">☁️ Cloud Sync · Mac & iPhone</h2>
+<p class="sub" style="margin:0 0 10px">మీ మెనూలను మీ Supabase ఖాతాతో రెండు పరికరాల్లో సమకాలీకరించండి.</p>
+<div id="cloudAuthState" style="font-size:12px;margin:0 0 8px;color:#766b61">Supabase కు కనెక్ట్ అవుతోంది…</div>
+<div class="two"><div><label for="cloudEmail">Email</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="మీ email"></div><div><label for="cloudPassword">Password</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Password"></div></div>
+<div class="actions"><button id="cloudSignIn">Sign in</button><button class="secondary" id="cloudSignUp">Create account</button><button class="secondary" id="cloudSignOut" style="display:none">Sign out</button></div>
+<div class="actions"><button id="cloudSyncNow" disabled>☁ Sync Now</button><span id="cloudSyncStatus" style="font-size:11px;color:#766b61;align-self:center">Sign in to sync your saved menus.</span></div>
+</section>
 <section class="historybox" style="margin-top:16px;border:1px solid #e5ddd2;border-radius:12px;padding:12px;background:#fffdf9">
 <h2 style="margin:0 0 6px">5. సేవ్ చేసిన మెనూలు (History)</h2>
 <p class="sub" style="margin:0 0 10px">పాత మెనూను తెరవండి, మార్చండి లేదా PDFగా డౌన్‌లోడ్ చేయండి.</p>
@@ -180,6 +190,7 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const names=['ఫుడ్ ఫోటో ఫ్రేమ్','చాక్‌బోర్డ్ స్టైల్','తెలుగు సంప్రదాయం','రాయల్ గోల్డ్','టెంపుల్ మరూన్','ఫ్లోరల్ వెడ్డింగ్','అరటి ఆకు','బ్లాక్ లగ్జరీ','రస్టిక్ వుడ్','ఎమరాల్డ్ ప్రీమియం','స్పైస్ గార్డెన్','బ్రాస్ హెరిటేజ్','ఫెస్టివల్ స్పెషల్','ఎంగేజ్‌మెంట్','అన్నదానం స్పెషల్'];
 const desc=['ఫుడ్ ఫోటో టాప్ & బాటమ్','చాక్‌బోర్డ్ రెఫరెన్స్','అలంకార బోర్డర్','క్రీమ్ · గోల్డ్','మరూన్ · గోల్డ్','పూల అలంకరణ','ఆకుపచ్చ · సంప్రదాయం','నలుపు · బంగారం','చెక్క · సహజం','ఆకుపచ్చ · ప్రీమియం','మసాలా రంగులు','ఇత్తడి · సంప్రదాయం','పండుగ రంగులు','పింక్ · ఫ్లోరల్','సంప్రదాయ శైలి'];
@@ -187,6 +198,10 @@ const cats=['స్వీట్స్','వేపుళ్లు','కూరల�
 const defaults=cats.map(()=>[]);
 let selected=0, data=cats.map(c=>({name:c,items:[]}));
 const $=id=>document.getElementById(id);
+const SUPABASE_URL='https://whfwctybslwigtgpepqz.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_HasGNKAT0WA9WWHBCw_0kA_E4soT-in';
+const cloudClient=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+let cloudUser=null, cloudBusy=false;
 function renderTemplates(){ $('templates').innerHTML=names.map((n,i)=>`<button class="tpl ${i===selected?'active':''}" data-i="${i}"><span class="swatch" style="background:${['linear-gradient(180deg,#7b4a2d 0 32%,#fff7e9 32% 82%,#8b5a32 82%)','linear-gradient(135deg,#30302d,#77715f)','linear-gradient(135deg,#fff7e7,#b99a65)','linear-gradient(135deg,#dce9c2,#386b3c)','linear-gradient(135deg,#171717,#c3a15b)','linear-gradient(135deg,#fff,#ddd)','linear-gradient(135deg,#9c704d,#ead5b2)','linear-gradient(135deg,#0c3026,#d1b76d)','linear-gradient(135deg,#333,#888)','linear-gradient(135deg,#f4d9a0,#b95a24)','linear-gradient(135deg,#e8d5aa,#95703d)','linear-gradient(135deg,#ffd98b,#df6b2d)','linear-gradient(135deg,#ffd7e8,#8c4d9e)','linear-gradient(135deg,#fff0f3,#c47d8a)','linear-gradient(135deg,#fff0d0,#95643b)'][i]}"></span><b>${i+1}. ${n}</b><small>${desc[i]}</small></button>`).join('');document.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;renderTemplates();update()})}
 function renderCats(){ $('categories').innerHTML=data.map((c,i)=>`<div class="category"><div class="cathead"><span>${c.name}</span><button class="small secondary" data-remove="${i}">తొలగించు</button></div><div class="catbody">${c.items.map((v,j)=>`<div class="itemrow"><input data-ci="${i}" data-ii="${j}" value="${esc(v)}" aria-label="వంటకం" lang="te" inputmode="text" autocomplete="off"><button class="small secondary" data-del="${i},${j}">×</button></div>`).join('')}<button class="small secondary" data-add="${i}">+ వంటకం చేర్చండి</button></div></div>`).join('');
 document.querySelectorAll('[data-ci]').forEach(x=>x.oninput=()=>{data[+x.dataset.ci].items[+x.dataset.ii]=x.value;update()});
@@ -207,8 +222,8 @@ function getHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'
 function putHistory(list){localStorage.setItem(HISTORY_KEY,JSON.stringify(list));renderHistory()}
 function saveCurrentToHistory(){
  const menu=currentMenu(), list=getHistory();
- if(activeHistoryId){const i=list.findIndex(x=>x.id===activeHistoryId);if(i>=0){menu.id=activeHistoryId;menu.title=menu.title||list[i].title;list[i]=menu}else{menu.id='menu-'+Date.now();list.unshift(menu);activeHistoryId=menu.id}}
- else{menu.id='menu-'+Date.now();list.unshift(menu);activeHistoryId=menu.id}
+ if(activeHistoryId){const i=list.findIndex(x=>x.id===activeHistoryId);if(i>=0){menu.id=activeHistoryId;menu.cloudId=list[i].cloudId||null;menu.createdAt=list[i].createdAt||list[i].savedAt||menu.savedAt;menu.title=menu.title||list[i].title;list[i]=menu}else{menu.id='menu-'+Date.now();menu.cloudId=null;menu.createdAt=menu.savedAt;list.unshift(menu);activeHistoryId=menu.id}}
+ else{menu.id='menu-'+Date.now();menu.cloudId=null;menu.createdAt=menu.savedAt;list.unshift(menu);activeHistoryId=menu.id}
  putHistory(list);return menu;
 }
 function restoreMenu(menu){fieldIds.forEach(id=>$(id).value='');(menu.fields||[]).forEach(([id,v])=>{if($(id))$(id).value=v});data=JSON.parse(JSON.stringify(menu.data||[]));selected=Number(menu.selected)||0;activeHistoryId=menu.id||null;renderTemplates();renderCats();update();window.scrollTo({top:0,behavior:'smooth'})}
@@ -218,15 +233,41 @@ function renderHistory(){
  host.innerHTML=list.map(m=>`<div class="history-row"><div><div class="history-title">${esc(m.title||'పేరు లేని మెనూ')}</div><div class="history-meta">${m.savedAt?new Date(m.savedAt).toLocaleString('en-IN'):''}</div></div><div class="history-actions"><button class="secondary" data-h-edit="${esc(m.id)}">Edit</button><button class="secondary" data-h-pdf="${esc(m.id)}">PDF</button><button class="secondary" data-h-del="${esc(m.id)}">Delete</button></div></div>`).join('');
  host.querySelectorAll('[data-h-edit]').forEach(b=>b.onclick=()=>{const m=getHistory().find(x=>x.id===b.dataset.hEdit);if(m)restoreMenu(m)});
  host.querySelectorAll('[data-h-pdf]').forEach(b=>b.onclick=()=>{const m=getHistory().find(x=>x.id===b.dataset.hPdf);if(!m)return;restoreMenu(m);setTimeout(()=>window.print(),250)});
- host.querySelectorAll('[data-h-del]').forEach(b=>b.onclick=()=>{if(!confirm('ఈ మెనూను History నుంచి తొలగించాలా?'))return;const id=b.dataset.hDel;putHistory(getHistory().filter(x=>x.id!==id));if(activeHistoryId===id)activeHistoryId=null});
+ host.querySelectorAll('[data-h-del]').forEach(b=>b.onclick=async()=>{if(!confirm('ఈ మెనూను History నుంచి తొలగించాలా?'))return;const id=b.dataset.hDel,entry=getHistory().find(x=>x.id===id);if(entry?.cloudId&&cloudUser){const {error}=await cloudClient.from('menu_history').delete().eq('id',entry.cloudId).eq('user_id',cloudUser.id);if(error){alert('Cloud delete failed: '+error.message);return}}putHistory(getHistory().filter(x=>x.id!==id));if(activeHistoryId===id)activeHistoryId=null});
 }
-$('save').onclick=()=>{localStorage.setItem('teluguMenuDesigner',JSON.stringify(currentMenu()));alert('ఈ బ్రౌజర్‌లో వివరాలు సేవ్ అయ్యాయి.')};
-$('saveHistory').onclick=()=>{const m=saveCurrentToHistory();localStorage.setItem('teluguMenuDesigner',JSON.stringify(m));alert('మెనూ History లో సేవ్ అయింది.')};
+function cloudStatus(message, isError=false){const el=$('cloudSyncStatus');if(el){el.textContent=message;el.style.color=isError?'#a12d24':'#766b61'}}
+function cloudAuthStatus(message){$('cloudAuthState').textContent=message}
+function uuid(){return (crypto.randomUUID?crypto.randomUUID(): 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)}))}
+async function syncCloud(){
+ if(!cloudClient||!cloudUser){cloudStatus('Sign in to sync your saved menus.',true);return}
+ if(cloudBusy)return;cloudBusy=true;$('cloudSyncNow').disabled=true;cloudStatus('Syncing menus…');
+ try{
+  const {data:remoteRows,error}=await cloudClient.from('menu_history').select('id,title,menu_data,created_at,updated_at').eq('user_id',cloudUser.id);
+  if(error)throw error;
+  let local=getHistory();const byCloud=new Map();
+  for(const row of remoteRows||[]){const payload=row.menu_data&&typeof row.menu_data==='object'?row.menu_data:{};const item={...payload,id:payload.id||('cloud-'+row.id),cloudId:row.id,title:row.title||payload.title||'పేరు లేని మెనూ',savedAt:row.updated_at||payload.savedAt||row.created_at,createdAt:row.created_at||payload.createdAt||row.updated_at};byCloud.set(row.id,item)}
+  const localByCloud=new Map(local.filter(m=>m.cloudId).map(m=>[m.cloudId,m]));
+  // Merge by cloud ID; the newer timestamp wins. Unlinked local menus are uploaded.
+  for(const [cid,remote] of byCloud){const own=localByCloud.get(cid);if(!own){local.push(remote);continue}const lt=Date.parse(own.savedAt||0)||0,rt=Date.parse(remote.savedAt||0)||0;if(rt>lt){const idx=local.findIndex(x=>x.cloudId===cid);local[idx]=remote}}
+  for(const m of local){if(!m.cloudId)m.cloudId=uuid();const cloudTime=byCloud.get(m.cloudId)?Date.parse(byCloud.get(m.cloudId).savedAt||0)||0:0;const localTime=Date.parse(m.savedAt||0)||0;if(!byCloud.has(m.cloudId)||localTime>=cloudTime){const row={id:m.cloudId,user_id:cloudUser.id,title:m.title||'Untitled Menu',menu_data:m,created_at:m.createdAt||m.savedAt||new Date().toISOString(),updated_at:m.savedAt||new Date().toISOString()};const {error:upErr}=await cloudClient.from('menu_history').upsert(row,{onConflict:'id'});if(upErr)throw upErr}}
+  local.sort((a,b)=>(Date.parse(b.savedAt||0)||0)-(Date.parse(a.savedAt||0)||0));putHistory(local);cloudStatus(`Synced · ${local.length} menus · ${new Date().toLocaleTimeString()}`);
+ }catch(err){console.error('Cloud sync error',err);cloudStatus('Sync failed: '+(err.message||'Please try again'),true)}finally{cloudBusy=false;$('cloudSyncNow').disabled=!cloudUser}
+}
+async function refreshCloudAuth(){if(!cloudClient){cloudAuthStatus('Supabase library could not load. Check internet connection.');return}const {data:{session}}=await cloudClient.auth.getSession();cloudUser=session?.user||null;if(cloudUser){cloudAuthStatus('Signed in: '+cloudUser.email);$('cloudSignIn').style.display='none';$('cloudSignUp').style.display='none';$('cloudSignOut').style.display='';$('cloudSyncNow').disabled=false;await syncCloud()}else{cloudAuthStatus('Not signed in. Sign in with the same email on Mac and iPhone.');$('cloudSignIn').style.display='';$('cloudSignUp').style.display='';$('cloudSignOut').style.display='none';$('cloudSyncNow').disabled=true;cloudStatus('Sign in to sync your saved menus.')}}
+$('cloudSignIn').onclick=async()=>{const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password){cloudAuthStatus('Enter your email and password.');return}const {error}=await cloudClient.auth.signInWithPassword({email,password});if(error){cloudAuthStatus(error.message);return}await refreshCloudAuth()};
+$('cloudSignUp').onclick=async()=>{const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password){cloudAuthStatus('Enter your email and password.');return}const {data,error}=await cloudClient.auth.signUp({email,password});if(error){cloudAuthStatus(error.message);return}if(data.session){await refreshCloudAuth()}else{cloudAuthStatus('Account created. Check your email for a confirmation link, then sign in.')}};
+$('cloudSignOut').onclick=async()=>{await cloudClient.auth.signOut();await refreshCloudAuth()};
+$('cloudSyncNow').onclick=syncCloud;
+if(cloudClient){cloudClient.auth.onAuthStateChange((_event,session)=>{cloudUser=session?.user||null;setTimeout(refreshCloudAuth,0)})}
+$('save').onclick=async()=>{localStorage.setItem('teluguMenuDesigner',JSON.stringify(currentMenu()));if(cloudUser)await syncCloud();alert(cloudUser?'వివరాలు సేవ్ అయ్యాయి మరియు Cloud Sync పూర్తయింది.':'ఈ బ్రౌజర్‌లో వివరాలు సేవ్ అయ్యాయి. Cloud sync కోసం sign in చేయండి.')};
+$('saveHistory').onclick=async()=>{const m=saveCurrentToHistory();localStorage.setItem('teluguMenuDesigner',JSON.stringify(m));if(cloudUser)await syncCloud();alert(cloudUser?'మెనూ History లో సేవ్ అయింది మరియు Cloud Sync పూర్తయింది.':'మెనూ History లో స్థానికంగా సేవ్ అయింది. Cloud sync కోసం sign in చేయండి.')};
 function isOldDemoData(items){const demo=[['బూరెలు','కాజా'],['వడలు','పకోడీ'],['మిక్స్‌డ్ వెజ్ కూర','పనసకాయ కూర'],['తెల్ల అన్నం','పులిహోర'],['గారెలు'],['పప్పు','సాంబార్'],['చపాతీ','పుల్కా'],['ఇడ్లీ'],['కొబ్బరి పచ్చడి']];return Array.isArray(items)&&items.length===demo.length&&items.every((c,i)=>Array.isArray(c.items)&&JSON.stringify(c.items)===JSON.stringify(demo[i]));}
 function load(){try{let s=JSON.parse(localStorage.getItem('teluguMenuDesigner'));if(s){(s.fields||[]).forEach(([id,v])=>{if($(id))$(id).value=v});if(isOldDemoData(s.data)){data=cats.map(c=>({name:c,items:[]}));s.data=data;localStorage.setItem('teluguMenuDesigner',JSON.stringify(s))}else data=s.data||data;selected=s.selected||0;activeHistoryId=s.id||null}}catch(e){}renderTemplates();renderCats();update();renderHistory()}
 $('pdf').onclick=()=>{saveCurrentToHistory();window.print()};
 $('exportPng').onclick=async()=>{saveCurrentToHistory();if(!window.html2canvas){alert('చిత్రం ఎగుమతి కోసం ఇంటర్నెట్ కనెక్షన్‌తో మళ్లీ ప్రయత్నించండి.');return}try{const source=await html2canvas($('menuCard'),{scale:2,backgroundColor:null,useCORS:true,scrollX:0,scrollY:0});const page=document.createElement('canvas');page.width=1240;page.height=1754;const ctx=page.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,page.width,page.height);const margin=64,maxW=page.width-margin*2,maxH=page.height-margin*2;const ratio=Math.min(maxW/source.width,maxH/source.height);const w=Math.round(source.width*ratio),h=Math.round(source.height*ratio);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(source,Math.round((page.width-w)/2),Math.round((page.height-h)/2),w,h);const a=document.createElement('a');a.download='telugu-catering-menu-A4.png';a.href=page.toDataURL('image/png');a.click();if(ratio<0.72)alert('మెనూలో అంశాలు ఎక్కువగా ఉన్నాయి. A4 చిత్రంలో చిన్నగా కనిపించవచ్చు. మరింత చదవదగిన ఫలితానికి PDF/Print ద్వారా బహుళ పేజీలుగా సేవ్ చేయండి.')}catch(e){console.error(e);alert('చిత్రం ఎగుమతి కాలేదు. PDF/Print ఉపయోగించండి.')}};
 $('reset').onclick=()=>{if(confirm('సేవ్ చేసిన డెమో వివరాలను తొలగించి ఖాళీ మెనూను ప్రారంభించాలా?')){localStorage.removeItem('teluguMenuDesigner');data=cats.map(c=>({name:c,items:[]}));fieldIds.forEach(id=>$(id).value='');activeHistoryId=null;renderCats();update();alert('ఖాళీ మెనూ సిద్ధంగా ఉంది.')}};
 load();
+refreshCloudAuth();
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Service worker registration failed', err))); }
 </script>
 </body></html>
