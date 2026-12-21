@@ -141,7 +141,15 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 @media print{body{background:#fff}header,.editor,.previewtop{display:none!important}main{display:block;padding:0}.panel.previewwrap{border:0;padding:0;box-shadow:none}.card{box-shadow:none;max-width:none;width:100%;min-height:0;page-break-inside:avoid}@page{size:A4;margin:10mm}}
 .history-row{border-top:1px solid #eee4d8;padding:10px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.history-title{font-weight:700;font-size:13px}.history-meta{font-size:11px;color:#766b61}.history-actions{display:flex;gap:5px;flex-wrap:wrap}.history-actions button{padding:6px 8px;font-size:11px}.history-empty{font-size:12px;color:#766b61;padding:8px 0}
 </style>
-</head>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#4d2822">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Menu Designer">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+\n</head>
 <body>
 <header><div><h1>తెలుగు క్యాటరింగ్ మెనూ డిజైనర్</h1><p>మీ ప్రతి వేడుకకు ప్రత్యేకమైన మెనూ కార్డు</p></div><span style="font-size:12px;color:#f2d9c9">Menu Studio · Version 8 · Numbered Black Luxury</span></header>
 <main>
@@ -228,4 +236,14 @@ $('exportPng').onclick=async()=>{saveCurrentToHistory();if(!window.html2canvas){
 $('reset').onclick=()=>{if(confirm('డెమో వివరాలను మళ్లీ చూపించాలా?')){localStorage.removeItem('teluguMenuDesigner');location.reload()}};
 load();
 </script>
-</body></html>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => {
+      console.warn('Offline support could not be enabled:', err);
+    });
+  });
+}
+</script>
+\n</body></html>
