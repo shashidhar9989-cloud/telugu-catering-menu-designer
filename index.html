@@ -139,6 +139,7 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 @media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.previewwrap{position:static}.card{min-height:700px;padding:24px 20px}.menuitems{gap:10px 14px}.brandname{font-size:20px}.event{font-size:22px}}
 @media(max-width:480px){.templates{grid-template-columns:repeat(2,1fr)}.menuitems{grid-template-columns:1fr}.card{padding:22px 16px;border-width:5px}.mgroup li{font-size:13px}}
 @media print{body{background:#fff}header,.editor,.previewtop{display:none!important}main{display:block;padding:0}.panel.previewwrap{border:0;padding:0;box-shadow:none}.card{box-shadow:none;max-width:none;width:100%;min-height:0;page-break-inside:avoid}@page{size:A4;margin:10mm}}
+.history-row{border-top:1px solid #eee4d8;padding:10px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.history-title{font-weight:700;font-size:13px}.history-meta{font-size:11px;color:#766b61}.history-actions{display:flex;gap:5px;flex-wrap:wrap}.history-actions button{padding:6px 8px;font-size:11px}.history-empty{font-size:12px;color:#766b61;padding:8px 0}
 </style>
 </head>
 <body>
@@ -161,7 +162,12 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 <label>4. వంటకాల విభాగాలు</label>
 <div id="categories"></div>
 <div class="two" style="margin-top:10px"><div><label>కొత్త విభాగం పేరు</label><input id="newCategoryName" placeholder="ఉదా: పానీయాలు"></div><div style="display:flex;align-items:end"><button class="secondary" id="addCategory" style="width:100%">+ విభాగం చేర్చండి</button></div></div>
-<div class="actions"><button class="secondary" id="save">వివరాలు సేవ్ చేయండి</button></div>
+<div class="actions"><button class="secondary" id="save">వివరాలు సేవ్ చేయండి</button><button id="saveHistory">మెనూను History లో సేవ్ చేయండి</button></div>
+<section class="historybox" style="margin-top:16px;border:1px solid #e5ddd2;border-radius:12px;padding:12px;background:#fffdf9">
+<h2 style="margin:0 0 6px">5. సేవ్ చేసిన మెనూలు (History)</h2>
+<p class="sub" style="margin:0 0 10px">పాత మెనూను తెరవండి, మార్చండి లేదా PDFగా డౌన్‌లోడ్ చేయండి.</p>
+<div id="historyList"></div>
+</section>
 <div class="actions"><button id="exportPng">PNG చిత్రం డౌన్‌లోడ్</button><button class="secondary" id="pdf">PDF / ప్రింట్</button></div>
 <p class="notice">సేవ్ చేసిన వివరాలు ఈ బ్రౌజర్‌లోనే ఉంటాయి. PNG కోసం ఇంటర్నెట్ కనెక్షన్ అవసరం కావచ్చు. PDF కోసం Print తెరిచినప్పుడు “Save as PDF” ఎంచుకోండి.</p>
 </section>
@@ -195,10 +201,32 @@ function update(){ $('menuCard').className='card theme-'+(selected+1);$('pBrand'
 let itemSerial=0;$('pItems').innerHTML=data.filter(c=>c.name.trim()&&c.items.some(x=>x.trim())).map((c,sectionIndex)=>`<div class="mgroup"><h3>${sectionIndex+1}. ${esc(c.name)}</h3><ul>${c.items.filter(x=>x.trim()).map(x=>`<li>${++itemSerial}. ${esc(x)}</li>`).join('')}</ul></div>`).join('')}
 ['brandName','owner','phone','address','eventName','eventDate','eventType','peopleCount','mealTime','foodType'].forEach(id=>$(id).addEventListener('input',update));
 $('addCategory').onclick=()=>{let field=$('newCategoryName');let n=field.value.trim();if(!n){field.focus();field.placeholder='ముందుగా విభాగం పేరు నమోదు చేయండి';return}data.push({name:n,items:[]});field.value='';renderCats();update()};
-$('save').onclick=()=>{localStorage.setItem('teluguMenuDesigner',JSON.stringify({fields:['brandName','owner','phone','address','eventName','eventDate','eventType','peopleCount','mealTime','foodType'].map(id=>[id,$(id).value]),data,selected}));alert('ఈ బ్రౌజర్‌లో వివరాలు సేవ్ అయ్యాయి.')};
-function load(){try{let s=JSON.parse(localStorage.getItem('teluguMenuDesigner'));if(s){s.fields.forEach(([id,v])=>$(id).value=v);data=s.data;selected=s.selected||0}}catch(e){}renderTemplates();renderCats();update()}
-$('pdf').onclick=()=>window.print();
-$('exportPng').onclick=async()=>{if(!window.html2canvas){alert('చిత్రం ఎగుమతి కోసం ఇంటర్నెట్ కనెక్షన్‌తో మళ్లీ ప్రయత్నించండి.');return}try{const c=await html2canvas($('menuCard'),{scale:2,backgroundColor:null,useCORS:true});const a=document.createElement('a');a.download='telugu-catering-menu.png';a.href=c.toDataURL('image/png');a.click()}catch(e){alert('చిత్రం ఎగుమతి కాలేదు. PDF/Print ఉపయోగించండి.')}};
+const fieldIds=['brandName','owner','phone','address','eventName','eventDate','eventType','peopleCount','mealTime','foodType'];
+const HISTORY_KEY='teluguMenuDesignerHistory';
+let activeHistoryId=null;
+function currentMenu(){return {fields:fieldIds.map(id=>[id,$(id).value]),data:JSON.parse(JSON.stringify(data)),selected, title:$('eventName').value.trim()||$('eventType').value||'కొత్త మెనూ', savedAt:new Date().toISOString()}}
+function getHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}}
+function putHistory(list){localStorage.setItem(HISTORY_KEY,JSON.stringify(list));renderHistory()}
+function saveCurrentToHistory(){
+ const menu=currentMenu(), list=getHistory();
+ if(activeHistoryId){const i=list.findIndex(x=>x.id===activeHistoryId);if(i>=0){menu.id=activeHistoryId;menu.title=menu.title||list[i].title;list[i]=menu}else{menu.id='menu-'+Date.now();list.unshift(menu);activeHistoryId=menu.id}}
+ else{menu.id='menu-'+Date.now();list.unshift(menu);activeHistoryId=menu.id}
+ putHistory(list);return menu;
+}
+function restoreMenu(menu){fieldIds.forEach(id=>$(id).value='');(menu.fields||[]).forEach(([id,v])=>{if($(id))$(id).value=v});data=JSON.parse(JSON.stringify(menu.data||[]));selected=Number(menu.selected)||0;activeHistoryId=menu.id||null;renderTemplates();renderCats();update();window.scrollTo({top:0,behavior:'smooth'})}
+function renderHistory(){
+ const list=getHistory(), host=$('historyList');if(!host)return;
+ if(!list.length){host.innerHTML='<div class="history-empty">ఇంకా History లో మెనూలు లేవు. ముందుగా ఒక మెనూను సేవ్ చేయండి.</div>';return}
+ host.innerHTML=list.map(m=>`<div class="history-row"><div><div class="history-title">${esc(m.title||'పేరు లేని మెనూ')}</div><div class="history-meta">${m.savedAt?new Date(m.savedAt).toLocaleString('en-IN'):''}</div></div><div class="history-actions"><button class="secondary" data-h-edit="${esc(m.id)}">Edit</button><button class="secondary" data-h-pdf="${esc(m.id)}">PDF</button><button class="secondary" data-h-del="${esc(m.id)}">Delete</button></div></div>`).join('');
+ host.querySelectorAll('[data-h-edit]').forEach(b=>b.onclick=()=>{const m=getHistory().find(x=>x.id===b.dataset.hEdit);if(m)restoreMenu(m)});
+ host.querySelectorAll('[data-h-pdf]').forEach(b=>b.onclick=()=>{const m=getHistory().find(x=>x.id===b.dataset.hPdf);if(!m)return;restoreMenu(m);setTimeout(()=>window.print(),250)});
+ host.querySelectorAll('[data-h-del]').forEach(b=>b.onclick=()=>{if(!confirm('ఈ మెనూను History నుంచి తొలగించాలా?'))return;const id=b.dataset.hDel;putHistory(getHistory().filter(x=>x.id!==id));if(activeHistoryId===id)activeHistoryId=null});
+}
+$('save').onclick=()=>{localStorage.setItem('teluguMenuDesigner',JSON.stringify(currentMenu()));alert('ఈ బ్రౌజర్‌లో వివరాలు సేవ్ అయ్యాయి.')};
+$('saveHistory').onclick=()=>{const m=saveCurrentToHistory();localStorage.setItem('teluguMenuDesigner',JSON.stringify(m));alert('మెనూ History లో సేవ్ అయింది.')};
+function load(){try{let s=JSON.parse(localStorage.getItem('teluguMenuDesigner'));if(s){(s.fields||[]).forEach(([id,v])=>{if($(id))$(id).value=v});data=s.data||data;selected=s.selected||0;activeHistoryId=s.id||null}}catch(e){}renderTemplates();renderCats();update();renderHistory()}
+$('pdf').onclick=()=>{saveCurrentToHistory();window.print()};
+$('exportPng').onclick=async()=>{saveCurrentToHistory();if(!window.html2canvas){alert('చిత్రం ఎగుమతి కోసం ఇంటర్నెట్ కనెక్షన్‌తో మళ్లీ ప్రయత్నించండి.');return}try{const c=await html2canvas($('menuCard'),{scale:2,backgroundColor:null,useCORS:true});const a=document.createElement('a');a.download='telugu-catering-menu.png';a.href=c.toDataURL('image/png');a.click()}catch(e){alert('చిత్రం ఎగుమతి కాలేదు. PDF/Print ఉపయోగించండి.')}};
 $('reset').onclick=()=>{if(confirm('డెమో వివరాలను మళ్లీ చూపించాలా?')){localStorage.removeItem('teluguMenuDesigner');location.reload()}};
 load();
 </script>
