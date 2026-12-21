@@ -141,17 +141,9 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 @media print{body{background:#fff}header,.editor,.previewtop{display:none!important}main{display:block;padding:0}.panel.previewwrap{border:0;padding:0;box-shadow:none}.card{box-shadow:none;max-width:none;width:100%;min-height:0;page-break-inside:avoid}@page{size:A4;margin:10mm}}
 .history-row{border-top:1px solid #eee4d8;padding:10px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.history-title{font-weight:700;font-size:13px}.history-meta{font-size:11px;color:#766b61}.history-actions{display:flex;gap:5px;flex-wrap:wrap}.history-actions button{padding:6px 8px;font-size:11px}.history-empty{font-size:12px;color:#766b61;padding:8px 0}
 </style>
-
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#4d2822">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Menu Designer">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-\n</head>
+</head>
 <body>
-<header><div><h1>తెలుగు క్యాటరింగ్ మెనూ డిజైనర్</h1><p>మీ ప్రతి వేడుకకు ప్రత్యేకమైన మెనూ కార్డు</p></div><span style="font-size:12px;color:#f2d9c9">Menu Studio · Version 8 · Numbered Black Luxury</span></header>
+<header><div><h1>తెలుగు క్యాటరింగ్ మెనూ డిజైనర్</h1><p>మీ ప్రతి వేడుకకు ప్రత్యేకమైన మెనూ కార్డు</p></div><span style="font-size:12px;color:#f2d9c9">Menu Studio · Version 9 · A4 Export & Telugu Typing</span></header>
 <main>
 <section class="panel editor">
 <h2>1. క్యాటరింగ్ వివరాలు</h2>
@@ -167,7 +159,7 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 <p class="notice">డిజైన్‌ను ఎంచుకున్న వెంటనే కుడివైపు ప్రివ్యూ మారుతుంది. తదుపరి దశలో ప్రతి కొత్త మెనూకు 3 డిజైన్లను ఆటోమేటిక్‌గా సూచించే ఫీచర్‌ను జోడించవచ్చు.</p>
 <label>4. వంటకాల విభాగాలు</label>
 <div id="categories"></div>
-<div class="two" style="margin-top:10px"><div><label>కొత్త విభాగం పేరు</label><input id="newCategoryName" placeholder="ఉదా: పానీయాలు"></div><div style="display:flex;align-items:end"><button class="secondary" id="addCategory" style="width:100%">+ విభాగం చేర్చండి</button></div></div>
+<div class="two" style="margin-top:10px"><div><label>కొత్త విభాగం పేరు</label><input id="newCategoryName" lang="te" inputmode="text" placeholder="ఉదా: పానీయాలు"></div><div style="display:flex;align-items:end"><button class="secondary" id="addCategory" style="width:100%">+ విభాగం చేర్చండి</button></div></div>
 <div class="actions"><button class="secondary" id="save">వివరాలు సేవ్ చేయండి</button><button id="saveHistory">మెనూను History లో సేవ్ చేయండి</button></div>
 <section class="historybox" style="margin-top:16px;border:1px solid #e5ddd2;border-radius:12px;padding:12px;background:#fffdf9">
 <h2 style="margin:0 0 6px">5. సేవ్ చేసిన మెనూలు (History)</h2>
@@ -192,13 +184,13 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 const names=['ఫుడ్ ఫోటో ఫ్రేమ్','చాక్‌బోర్డ్ స్టైల్','తెలుగు సంప్రదాయం','రాయల్ గోల్డ్','టెంపుల్ మరూన్','ఫ్లోరల్ వెడ్డింగ్','అరటి ఆకు','బ్లాక్ లగ్జరీ','రస్టిక్ వుడ్','ఎమరాల్డ్ ప్రీమియం','స్పైస్ గార్డెన్','బ్రాస్ హెరిటేజ్','ఫెస్టివల్ స్పెషల్','ఎంగేజ్‌మెంట్','అన్నదానం స్పెషల్'];
 const desc=['ఫుడ్ ఫోటో టాప్ & బాటమ్','చాక్‌బోర్డ్ రెఫరెన్స్','అలంకార బోర్డర్','క్రీమ్ · గోల్డ్','మరూన్ · గోల్డ్','పూల అలంకరణ','ఆకుపచ్చ · సంప్రదాయం','నలుపు · బంగారం','చెక్క · సహజం','ఆకుపచ్చ · ప్రీమియం','మసాలా రంగులు','ఇత్తడి · సంప్రదాయం','పండుగ రంగులు','పింక్ · ఫ్లోరల్','సంప్రదాయ శైలి'];
 const cats=['స్వీట్స్','వేపుళ్లు','కూరలు','అన్నం రకాలు','హాట్ ఐటమ్స్','సాధారణ పదార్థాలు','రొట్టెలు','టిఫిన్స్','పచ్చళ్లు'];
-const defaults=cats.map(()=>[]);
+const defaults=[['బూరెలు','కాజా'],['వడలు','పకోడీ'],['మిక్స్‌డ్ వెజ్ కూర','పనసకాయ కూర'],['తెల్ల అన్నం','పులిహోర'],['గారెలు'],['పప్పు','సాంబార్'],['చపాతీ','పుల్కా'],['ఇడ్లీ'],['కొబ్బరి పచ్చడి']];
 let selected=0, data=cats.map((c,i)=>({name:c,items:defaults[i].slice()}));
 const $=id=>document.getElementById(id);
 function renderTemplates(){ $('templates').innerHTML=names.map((n,i)=>`<button class="tpl ${i===selected?'active':''}" data-i="${i}"><span class="swatch" style="background:${['linear-gradient(180deg,#7b4a2d 0 32%,#fff7e9 32% 82%,#8b5a32 82%)','linear-gradient(135deg,#30302d,#77715f)','linear-gradient(135deg,#fff7e7,#b99a65)','linear-gradient(135deg,#dce9c2,#386b3c)','linear-gradient(135deg,#171717,#c3a15b)','linear-gradient(135deg,#fff,#ddd)','linear-gradient(135deg,#9c704d,#ead5b2)','linear-gradient(135deg,#0c3026,#d1b76d)','linear-gradient(135deg,#333,#888)','linear-gradient(135deg,#f4d9a0,#b95a24)','linear-gradient(135deg,#e8d5aa,#95703d)','linear-gradient(135deg,#ffd98b,#df6b2d)','linear-gradient(135deg,#ffd7e8,#8c4d9e)','linear-gradient(135deg,#fff0f3,#c47d8a)','linear-gradient(135deg,#fff0d0,#95643b)'][i]}"></span><b>${i+1}. ${n}</b><small>${desc[i]}</small></button>`).join('');document.querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;renderTemplates();update()})}
-function renderCats(){ $('categories').innerHTML=data.map((c,i)=>`<div class="category"><div class="cathead"><span>${c.name}</span><button class="small secondary" data-remove="${i}">తొలగించు</button></div><div class="catbody">${c.items.map((v,j)=>`<div class="itemrow"><input data-ci="${i}" data-ii="${j}" value="${esc(v)}" aria-label="వంటకం"><button class="small secondary" data-del="${i},${j}">×</button></div>`).join('')}<button class="small secondary" data-add="${i}">+ వంటకం చేర్చండి</button></div></div>`).join('');
+function renderCats(){ $('categories').innerHTML=data.map((c,i)=>`<div class="category"><div class="cathead"><span>${c.name}</span><button class="small secondary" data-remove="${i}">తొలగించు</button></div><div class="catbody">${c.items.map((v,j)=>`<div class="itemrow"><input data-ci="${i}" data-ii="${j}" value="${esc(v)}" aria-label="వంటకం" lang="te" inputmode="text" autocomplete="off"><button class="small secondary" data-del="${i},${j}">×</button></div>`).join('')}<button class="small secondary" data-add="${i}">+ వంటకం చేర్చండి</button></div></div>`).join('');
 document.querySelectorAll('[data-ci]').forEach(x=>x.oninput=()=>{data[+x.dataset.ci].items[+x.dataset.ii]=x.value;update()});
-document.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{data[+x.dataset.add].items.push('');renderCats();update()});
+document.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{const ci=+x.dataset.add;data[ci].items.push('');renderCats();update();const fields=document.querySelectorAll(`[data-ci=\"${ci}\"]`);if(fields.length){const last=fields[fields.length-1];last.focus();last.scrollIntoView({behavior:'smooth',block:'nearest'})}});
 document.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{let [i,j]=x.dataset.del.split(',').map(Number);data[i].items.splice(j,1);renderCats();update()});
 document.querySelectorAll('[data-remove]').forEach(x=>x.onclick=()=>{data.splice(+x.dataset.remove,1);renderCats();update()});
 }
@@ -232,18 +224,8 @@ $('save').onclick=()=>{localStorage.setItem('teluguMenuDesigner',JSON.stringify(
 $('saveHistory').onclick=()=>{const m=saveCurrentToHistory();localStorage.setItem('teluguMenuDesigner',JSON.stringify(m));alert('మెనూ History లో సేవ్ అయింది.')};
 function load(){try{let s=JSON.parse(localStorage.getItem('teluguMenuDesigner'));if(s){(s.fields||[]).forEach(([id,v])=>{if($(id))$(id).value=v});data=s.data||data;selected=s.selected||0;activeHistoryId=s.id||null}}catch(e){}renderTemplates();renderCats();update();renderHistory()}
 $('pdf').onclick=()=>{saveCurrentToHistory();window.print()};
-$('exportPng').onclick=async()=>{saveCurrentToHistory();if(!window.html2canvas){alert('చిత్రం ఎగుమతి కోసం ఇంటర్నెట్ కనెక్షన్‌తో మళ్లీ ప్రయత్నించండి.');return}try{const c=await html2canvas($('menuCard'),{scale:2,backgroundColor:null,useCORS:true});const a=document.createElement('a');a.download='telugu-catering-menu.png';a.href=c.toDataURL('image/png');a.click()}catch(e){alert('చిత్రం ఎగుమతి కాలేదు. PDF/Print ఉపయోగించండి.')}};
+$('exportPng').onclick=async()=>{saveCurrentToHistory();if(!window.html2canvas){alert('చిత్రం ఎగుమతి కోసం ఇంటర్నెట్ కనెక్షన్‌తో మళ్లీ ప్రయత్నించండి.');return}try{const source=await html2canvas($('menuCard'),{scale:2,backgroundColor:null,useCORS:true,scrollX:0,scrollY:0});const page=document.createElement('canvas');page.width=1240;page.height=1754;const ctx=page.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,page.width,page.height);const margin=64,maxW=page.width-margin*2,maxH=page.height-margin*2;const ratio=Math.min(maxW/source.width,maxH/source.height);const w=Math.round(source.width*ratio),h=Math.round(source.height*ratio);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(source,Math.round((page.width-w)/2),Math.round((page.height-h)/2),w,h);const a=document.createElement('a');a.download='telugu-catering-menu-A4.png';a.href=page.toDataURL('image/png');a.click();if(ratio<0.72)alert('మెనూలో అంశాలు ఎక్కువగా ఉన్నాయి. A4 చిత్రంలో చిన్నగా కనిపించవచ్చు. మరింత చదవదగిన ఫలితానికి PDF/Print ద్వారా బహుళ పేజీలుగా సేవ్ చేయండి.')}catch(e){console.error(e);alert('చిత్రం ఎగుమతి కాలేదు. PDF/Print ఉపయోగించండి.')}};
 $('reset').onclick=()=>{if(confirm('డెమో వివరాలను మళ్లీ చూపించాలా?')){localStorage.removeItem('teluguMenuDesigner');location.reload()}};
 load();
 </script>
-
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').catch(err => {
-      console.warn('Offline support could not be enabled:', err);
-    });
-  });
-}
-</script>
-\n</body></html>
+</body></html>
