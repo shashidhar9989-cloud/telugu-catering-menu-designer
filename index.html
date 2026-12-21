@@ -143,7 +143,7 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 </style>
 </head>
 <body>
-<header><div><h1>తెలుగు క్యాటరింగ్ మెనూ డిజైనర్</h1><p>మీ ప్రతి వేడుకకు ప్రత్యేకమైన మెనూ కార్డు</p></div><span style="font-size:12px;color:#f2d9c9">Menu Studio · Version 7 · Numbered Black Luxury</span></header>
+<header><div><h1>తెలుగు క్యాటరింగ్ మెనూ డిజైనర్</h1><p>మీ ప్రతి వేడుకకు ప్రత్యేకమైన మెనూ కార్డు</p></div><span style="font-size:12px;color:#f2d9c9">Menu Studio · Version 8 · Numbered Black Luxury</span></header>
 <main>
 <section class="panel editor">
 <h2>1. క్యాటరింగ్ వివరాలు</h2>
@@ -151,8 +151,6 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 <label>క్యాటరింగ్ పేరు</label><input id="brandName" placeholder="ఉదా: శ్రీ గణపతి కుకింగ్ & క్యాటరింగ్">
 <div class="two"><div><label>ప్రొప్రైటర్ పేరు</label><input id="owner" placeholder="పేరు"></div><div><label>మొబైల్ నంబర్</label><input id="phone" placeholder="మొబైల్ నంబర్"></div></div>
 <label>చిరునామా / ఇతర వివరాలు</label><input id="address" placeholder="ఊరు, చిరునామా">
-<label>సందర్భం</label>
-<select id="eventType"><option>వివాహం</option><option>నిశ్చితార్థం</option><option>పుట్టినరోజు</option><option>గృహప్రవేశం</option><option>అన్నదానం</option><option>ఇతర వేడుక</option></select>
 <label>కార్యక్రమం / మెనూ పేరు</label><input id="eventName" placeholder="ఉదా: శ్రీమతి & శ్రీ వారి వివాహ భోజనం">
 <div class="two"><div><label>తేదీ</label><input id="eventDate" type="date"></div><div><label>మెనూ రకం</label><select id="foodType"><option value="వెజిటేరియన్">వెజిటేరియన్</option><option value="నాన్ వెజిటేరియన్">నాన్ వెజిటేరియన్</option><option value="రెండూ" selected>రెండూ</option></select></div></div>
 <div class="two"><div><label>ఎంతమంది కోసం?</label><input id="peopleCount" type="number" min="1" placeholder="ఉదా: 160"></div><div><label>భోజన సమయం</label><select id="mealTime"><option>ఉదయం</option><option selected>మధ్యాహ్నం</option><option>సాయంత్రం</option><option>ఉదయం · మధ్యాహ్నం · సాయంత్రం</option></select></div></div>
@@ -175,7 +173,7 @@ button.secondary{background:#f1ece5;color:#4b342b;border:1px solid #e1d7cb}butto
 <div class="previewtop"><div><h2 style="margin:0">మెనూ ప్రివ్యూ</h2><span class="sub">మీరు టైప్ చేసిన వివరాలతో లైవ్ ప్రివ్యూ</span></div><button class="secondary small" id="reset">డెమో వివరాలు</button></div>
 <div id="menuCard" class="card theme-1">
 <div class="brand"><div class="brandname" id="pBrand">మీ క్యాటరింగ్ పేరు</div><div class="brandmeta" id="pOwner"></div><div class="brandmeta" id="pPhone"></div><div class="brandmeta" id="pAddress"></div></div>
-<div class="event" id="pEvent">వివాహ మహోత్సవం</div><div class="eventmeta"><span id="pDate"></span><br><span id="pType"></span><br><strong id="pPeople"></strong><br><strong id="pMeal"></strong><br><strong id="pFoodType"></strong></div>
+<div class="event" id="pEvent" style="display:none"></div><div class="eventmeta"><span id="pDate"></span><br><strong id="pPeople"></strong><br><strong id="pMeal"></strong><br><strong id="pFoodType"></strong></div>
 <div class="menuitems" id="pItems"></div>
 <div class="footer" id="pFooter">మీ శుభకార్యానికి మా హృదయపూర్వక శుభాకాంక్షలు</div>
 </div>
@@ -197,14 +195,14 @@ document.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{let [i,j]=x.da
 document.querySelectorAll('[data-remove]').forEach(x=>x.onclick=()=>{data.splice(+x.dataset.remove,1);renderCats();update()});
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function update(){ $('menuCard').className='card theme-'+(selected+1);$('pBrand').textContent=$('brandName').value||'మీ క్యాటరింగ్ పేరు';$('pOwner').textContent=$('owner').value?`ప్రొప్రైటర్: ${$('owner').value}`:'';$('pPhone').textContent=$('phone').value?`ఫోన్: ${$('phone').value}`:'';$('pAddress').textContent=$('address').value;$('pEvent').textContent=$('eventName').value||'వివాహ మహోత్సవం';$('pDate').textContent=$('eventDate').value?new Date($('eventDate').value+'T00:00:00').toLocaleDateString('en-IN'):'తేదీ';$('pType').textContent=$('eventType').value;$('pPeople').textContent=$('peopleCount').value?`మొత్తం: ${$('peopleCount').value} మంది`:'';$('pMeal').textContent=$('mealTime').value;$('pFoodType').textContent=$('foodType').value;
+function update(){ $('menuCard').className='card theme-'+(selected+1);$('pBrand').textContent=$('brandName').value||'మీ క్యాటరింగ్ పేరు';$('pOwner').textContent=$('owner').value?`ప్రొప్రైటర్: ${$('owner').value}`:'';$('pPhone').textContent=$('phone').value?`ఫోన్: ${$('phone').value}`:'';$('pAddress').textContent=$('address').value;const menuTitle=$('eventName').value.trim();$('pEvent').textContent=menuTitle;$('pEvent').style.display=menuTitle?'':'none';$('pDate').textContent=$('eventDate').value?new Date($('eventDate').value+'T00:00:00').toLocaleDateString('en-IN'):'';$('pPeople').textContent=$('peopleCount').value?`మొత్తం: ${$('peopleCount').value} మంది`:'';$('pMeal').textContent=$('mealTime').value;$('pFoodType').textContent=$('foodType').value;
 let itemSerial=0;$('pItems').innerHTML=data.filter(c=>c.name.trim()&&c.items.some(x=>x.trim())).map((c,sectionIndex)=>`<div class="mgroup"><h3>${sectionIndex+1}. ${esc(c.name)}</h3><ul>${c.items.filter(x=>x.trim()).map(x=>`<li>${++itemSerial}. ${esc(x)}</li>`).join('')}</ul></div>`).join('')}
-['brandName','owner','phone','address','eventName','eventDate','eventType','peopleCount','mealTime','foodType'].forEach(id=>$(id).addEventListener('input',update));
+['brandName','owner','phone','address','eventName','eventDate','peopleCount','mealTime','foodType'].forEach(id=>$(id).addEventListener('input',update));
 $('addCategory').onclick=()=>{let field=$('newCategoryName');let n=field.value.trim();if(!n){field.focus();field.placeholder='ముందుగా విభాగం పేరు నమోదు చేయండి';return}data.push({name:n,items:[]});field.value='';renderCats();update()};
-const fieldIds=['brandName','owner','phone','address','eventName','eventDate','eventType','peopleCount','mealTime','foodType'];
+const fieldIds=['brandName','owner','phone','address','eventName','eventDate','peopleCount','mealTime','foodType'];
 const HISTORY_KEY='teluguMenuDesignerHistory';
 let activeHistoryId=null;
-function currentMenu(){return {fields:fieldIds.map(id=>[id,$(id).value]),data:JSON.parse(JSON.stringify(data)),selected, title:$('eventName').value.trim()||$('eventType').value||'కొత్త మెనూ', savedAt:new Date().toISOString()}}
+function currentMenu(){return {fields:fieldIds.map(id=>[id,$(id).value]),data:JSON.parse(JSON.stringify(data)),selected, title:$('eventName').value.trim()||'పేరు లేని మెనూ', savedAt:new Date().toISOString()}}
 function getHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return []}}
 function putHistory(list){localStorage.setItem(HISTORY_KEY,JSON.stringify(list));renderHistory()}
 function saveCurrentToHistory(){
