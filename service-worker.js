@@ -1,4 +1,4 @@
-const CACHE_NAME = 'telugu-menu-designer-v3-cloud-sync';
+const CACHE_NAME = 'telugu-menu-designer-v4-safe-recovery';
 const APP_FILES = [
   './',
   './index.html',
